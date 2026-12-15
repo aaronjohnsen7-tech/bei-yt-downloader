@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.app_data/
+bei_yt_downloader_data/
+mediaforge_data/
+build/
+dist/
+*.spec
+.DS_Store
+bin/ffmpeg
+bin/ffmpeg.exe
+bin/ffprobe
+bin/ffprobe.exe
+cookies.txt

@@ -1,0 +1,2 @@
+# Optional drop-in directory for a local FFmpeg binary (ffmpeg / ffmpeg.exe).
+# The application checks this folder first, then system PATH, then imageio-ffmpeg.

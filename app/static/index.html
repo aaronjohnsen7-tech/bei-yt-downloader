@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bei YT Downloader — Local Media Downloader &amp; MP3 Converter</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Skip to main workspace</a>
+
+  <!-- Top Header & Environment Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Bei YT Downloader</h1>
+          <p class="brand-subtitle">Local Media Downloader &amp; MP3 Converter</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div id="sse-indicator" class="status-chip status-chip--neutral" role="status" aria-live="polite" title="Real-time server event stream">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-chip-text">Connecting...</span>
+        </div>
+
+        <button
+          id="env-status-btn"
+          type="button"
+          class="status-chip status-chip--neutral status-chip--clickable"
+          aria-expanded="false"
+          aria-controls="env-details-popover"
+          title="View yt-dlp and FFmpeg environment details"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="env-status-label">Checking engine...</span>
+        </button>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="icon-btn"
+          aria-label="Toggle dark and light theme"
+          title="Toggle color theme"
+        >
+          <svg id="theme-icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Environment Details Drawer -->
+    <div id="env-details-popover" class="env-drawer hidden" aria-label="Engine environment details">
+      <div class="env-drawer-inner">
+        <div class="env-grid" id="env-details-grid"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dependency Warning Banner (shown only if yt-dlp or FFmpeg is missing) -->
+  <section id="dependency-banner" class="dependency-banner hidden" role="alert" aria-live="assertive">
+    <div class="dependency-banner-inner">
+      <div class="dependency-banner-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <div class="dependency-banner-content">
+        <h2 class="dependency-banner-title" id="dependency-banner-title">FFmpeg Not Detected</h2>
+        <p class="dependency-banner-text" id="dependency-banner-text">
+          MP3 audio extraction and high-resolution video merging require FFmpeg. Install it via your package manager or drop an ffmpeg binary into the project's <code>bin/</code> folder, then refresh.
+        </p>
+        <div class="install-commands" id="install-commands-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="main-workspace" class="workspace">
+    <!-- Left Column: Source Input, Preview, Format & Output Config -->
+    <section class="panel-column" aria-label="Download setup">
+      <form id="download-form" class="card" novalidate>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Add Media URLs</h2>
+            <p class="card-subtitle">Paste a single link, a playlist URL, or multiple URLs (one per line).</p>
+          </div>
+          <span id="url-count-badge" class="badge badge--neutral">0 URLs</span>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="url-input" class="form-label">Source URL(s)</label>
+            <div class="inline-actions">
+              <button type="button" id="paste-url-btn" class="btn btn--ghost btn--xs">Paste</button>
+              <button type="button" id="clear-url-btn" class="btn btn--ghost btn--xs">Clear</button>
+            </div>
+          </div>
+          <textarea
+            id="url-input"
+            name="urls"
+            rows="3"
+            class="textarea-input mono"
+            placeholder="https://www.youtube.com/watch?v=...&#10;https://www.youtube.com/playlist?list=..."
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="url-helper-text"
+          ></textarea>
+          <div class="helper-row">
+            <p id="url-helper-text" class="helper-text">Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> to queue immediately.</p>
+          </div>
+          <p id="form-error-msg" class="inline-error hidden" role="alert"></p>
+        </div>
+
+        <div class="primary-action-row">
+          <button type="button" id="inspect-btn" class="btn btn--secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Inspect Preview</span>
+          </button>
+
+          <button type="submit" id="enqueue-btn" class="btn btn--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="enqueue-btn-label">Download MP3</span>
+          </button>
+        </div>
+
+        <!-- Media Preview Card (populated by Inspect) -->
+        <div id="preview-container" class="preview-card hidden" aria-live="polite">
+          <div class="preview-header">
+            <img id="preview-thumb" class="preview-thumb hidden" alt="Media thumbnail preview" />
+            <div class="preview-meta">
+              <div class="preview-badges" id="preview-badges"></div>
+              <h3 id="preview-title" class="preview-title"></h3>
+              <p id="preview-submeta" class="preview-submeta"></p>
+            </div>
+            <button type="button" id="close-preview-btn" class="icon-btn icon-btn--sm" aria-label="Close media preview" title="Dismiss preview">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Playlist Track Selector (shown only for playlists) -->
+          <div id="playlist-preview-section" class="playlist-section hidden">
+            <div class="playlist-toolbar">
+              <span id="playlist-selection-count" class="helper-text"></span>
+              <div class="inline-actions">
+                <button type="button" id="playlist-select-all" class="btn btn--ghost btn--xs">Select All</button>
+                <button type="button" id="playlist-select-none" class="btn btn--ghost btn--xs">None</button>
+                <button type="button" id="playlist-queue-selected" class="btn btn--primary btn--xs">Queue Selected</button>
+              </div>
+            </div>
+            <ul id="playlist-entries-list" class="playlist-entries" aria-label="Playlist items"></ul>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Format & Quality Section -->
+        <div class="config-section">
+          <div class="form-group">
+            <span id="mode-group-label" class="form-label">Output Format</span>
+            <div class="segmented-control" role="radiogroup" aria-labelledby="mode-group-label">
+              <button
+                type="button"
+                id="mode-audio-btn"
+                class="segmented-btn is-active"
+                role="radio"
+                aria-checked="true"
+                data-mode="audio_mp3"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+                <span>MP3 Audio</span>
+              </button>
+              <button
+                type="button"
+                id="mode-video-btn"
+                class="segmented-btn"
+                role="radio"
+                aria-checked="false"
+                data-mode="video"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" />
+                  <line x1="7" y1="2" x2="7" y2="22" />
+                  <line x1="17" y1="2" x2="17" y2="22" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                </svg>
+                <span>Video</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio Options (visible when mode == audio_mp3) -->
+          <div id="audio-options-panel" class="options-grid">
+            <div class="form-group">
+              <label for="audio-bitrate-select" class="form-label">MP3 Bitrate</label>
+              <select id="audio-bitrate-select" class="select-input">
+                <option value="320">320 kbps — Studio Quality</option>
+                <option value="256">256 kbps — High Quality</option>
+                <option value="192">192 kbps — Standard</option>
+                <option value="128">128 kbps — Compact</option>
+              </select>
+            </div>
+
+            <div class="form-group checkbox-stack">
+              <label class="checkbox-label">
+                <input type="checkbox" id="embed-metadata-checkbox" checked />
+                <span>Embed ID3 metadata tags (Title, Artist, Date)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="embed-thumbnail-checkbox" checked />
+                <span>Embed cover art thumbnail in MP3</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Video Options (visible when mode == video) -->
+          <div id="video-options-panel" class="options-grid hidden">
+            <div class="form-group">
+              <label for="video-quality-select" class="form-label">Max Resolution</label>
+              <select id="video-quality-select" class="select-input">
+                <option value="best">Best Available</option>
+                <option value="2160">4K Ultra HD (2160p)</option>
+                <option value="1080" selected>Full HD (1080p)</option>
+                <option value="720">HD (720p)</option>
+                <option value="480">SD (480p)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="video-container-select" class="form-label">Container Format</label>
+              <select id="video-container-select" class="select-input">
+                <option value="mp4" selected>MP4 (Broad compatibility)</option>
+                <option value="mkv">MKV (Best native codecs)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Shared Queue & Output Controls -->
+          <div class="options-grid options-grid--compact">
+            <div class="form-group">
+              <label for="concurrency-select" class="form-label">Parallel Downloads</label>
+              <select id="concurrency-select" class="select-input">
+                <option value="1">1 at a time</option>
+                <option value="2" selected>2 concurrent</option>
+                <option value="3">3 concurrent</option>
+                <option value="4">4 concurrent</option>
+              </select>
+            </div>
+
+            <div class="form-group checkbox-stack checkbox-stack--align">
+              <label class="checkbox-label">
+                <input type="checkbox" id="expand-playlists-checkbox" checked />
+                <span>Expand playlists into separate queue jobs</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="output-dir-input" class="form-label">Output Directory</label>
+            <div class="path-input-row">
+              <input
+                type="text"
+                id="output-dir-input"
+                class="text-input mono"
+                placeholder="/path/to/Downloads"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" id="save-dir-btn" class="btn btn--secondary btn--sm">Save</button>
+              <button type="button" id="browse-dir-btn" class="btn btn--secondary btn--sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Browse</span>
+              </button>
+            </div>
+            <p id="output-dir-status" class="helper-text">Files are saved here automatically with collision protection.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="cookies-source-select" class="form-label">YouTube Cookies (Optional)</label>
+            <div class="path-input-row">
+              <select id="cookies-source-select" class="select-input">
+                <option value="none">None (Auto-uses cookies.txt if placed in app folder)</option>
+                <option value="firefox">Firefox (Recommended on Windows)</option>
+                <option value="chrome">Chrome</option>
+                <option value="edge">Edge</option>
+                <option value="brave">Brave</option>
+                <option value="opera">Opera</option>
+                <option value="vivaldi">Vivaldi</option>
+                <option value="safari">Safari (macOS)</option>
+                <option value="file">Imported cookies.txt file</option>
+              </select>
+              <button type="button" id="import-cookies-btn" class="btn btn--secondary btn--sm">Import cookies.txt</button>
+              <button type="button" id="clear-cookies-btn" class="btn btn--ghost btn--sm hidden">Clear</button>
+              <input type="file" id="cookies-file-input" accept=".txt,text/plain" class="hidden" />
+            </div>
+            <p id="cookies-status-text" class="helper-text">Only needed if YouTube requests sign-in verification. On Windows, use Firefox or import a cookies.txt file.</p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Column: Live Download Queue & History -->
+    <section class="queue-column" aria-label="Download queue and history">
+      <div class="card card--queue">
+        <div class="queue-header">
+          <div>
+            <h2 class="card-title">Download Queue</h2>
+            <p id="queue-summary-text" class="card-subtitle">No active downloads</p>
+          </div>
+          <button type="button" id="clear-finished-btn" class="btn btn--ghost btn--sm" disabled>
+            Clear Finished
+          </button>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter queue items">
+          <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+            All <span class="tab-count" id="count-all">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="active">
+            Active <span class="tab-count" id="count-active">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="completed">
+            Completed <span class="tab-count" id="count-completed">0</span>
+          </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="failed">
+            Failed <span class="tab-count" id="count-failed">0</span>
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="queue-empty-state" class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="10 8 16 12 10 16 10 8" />
+            </svg>
+          </div>
+          <h3 class="empty-state-title">Your queue is empty</h3>
+          <p class="empty-state-text">
+            Paste a YouTube video, playlist, or multi-line batch of media links on the left to download high-quality video or MP3 audio with ID3 tags.
+          </p>
+        </div>
+
+        <!-- Scrollable Jobs Container -->
+        <ul id="jobs-list" class="jobs-list hidden" aria-label="Tracked download jobs"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cross-Platform Folder Browser Modal -->
+  <div id="folder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="folder-modal-title" class="card-title">Select Output Directory</h2>
+        <button type="button" id="folder-modal-close" class="icon-btn icon-btn--sm" aria-label="Close folder browser">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="folder-shortcuts" class="shortcut-bar" aria-label="Quick directory shortcuts"></div>
+
+        <div class="browser-nav-bar">
+          <button type="button" id="folder-up-btn" class="btn btn--secondary btn--xs" title="Go to parent directory">
+            &uarr; Up
+          </button>
+          <div id="folder-breadcrumbs" class="breadcrumbs" aria-label="Current directory path"></div>
+        </div>
+
+        <p id="folder-modal-error" class="inline-error hidden" role="alert"></p>
+
+        <ul id="folder-entries-list" class="folder-list" aria-label="Subdirectories"></ul>
+
+        <div class="new-folder-row">
+          <label for="new-folder-input" class="sr-only">New subfolder name</label>
+          <input
+            type="text"
+            id="new-folder-input"
+            class="text-input"
+            placeholder="New subfolder name..."
+            maxlength="100"
+          />
+          <button type="button" id="create-folder-btn" class="btn btn--secondary btn--sm">Create Folder</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-path">
+          <span class="helper-text">Selected:</span>
+          <code id="folder-selected-path" class="mono truncate-path"></code>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" id="folder-cancel-btn" class="btn btn--ghost">Cancel</button>
+          <button type="button" id="folder-select-btn" class="btn btn--primary">Select This Folder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
